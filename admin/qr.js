@@ -820,16 +820,16 @@
      */
     function encode(text, options) {
         if (typeof text !== "string") {
-            throw new Error("二维码内容必须是文本，无法生成二维码");
+            throw new Error("เนื้อหา QR ต้องเป็นข้อความ สร้าง QR ไม่ได้");
         }
         if (!text.length) {
-            throw new Error("订阅链接为空，无法生成二维码");
+            throw new Error("ลิงก์ Subscription ว่างเปล่า สร้าง QR ไม่ได้");
         }
 
         var bytes = utf8Bytes(text);
         var version = pickVersion(bytes.length);
         if (!version) {
-            throw new Error("订阅链接过长，无法生成二维码");
+            throw new Error("ลิงก์ Subscription ยาวเกินไป สร้าง QR ไม่ได้");
         }
 
         var dataWords = buildDataCodewords(bytes, version);
@@ -926,7 +926,7 @@
         parts.push(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + " " + total +
             '" width="' + pixelSize + '" height="' + pixelSize +
-            '" shape-rendering="crispEdges" role="img" aria-label="订阅链接二维码">'
+            '" shape-rendering="crispEdges" role="img" aria-label="QR ลิงก์ Subscription">'
         );
         parts.push(
             '<rect x="0" y="0" width="' + total + '" height="' + total +

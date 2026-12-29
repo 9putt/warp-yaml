@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="th" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>管理员登录 · WARP.yaml</title>
+<title>เข้าสู่ระบบผู้ดูแล · WARP.yaml</title>
 <!--
   说明：本页由未鉴权路由 GET / 返回，而 /admin/*（含 app.css）一律要求鉴权，
   因此登录页不能 <link> 引用 /admin/app.css —— 未登录时那个请求必然 401。
-  为保证“未登录也能看到正常样式”，本页样式全部内联，设计 token（light / dark）
-  与 admin/app.css 保持同名同值；改配色时请同步这两处。
+  为保证“未登录也能看到正常样式”，本页样式ทั้งหมด内联，设计 token（light / dark）
+  与 admin/app.css 保持同名同值；改配色时请同 ขั้นตอน这两处。
 -->
 <script>
-/* 主题在绘制前确定，避免闪烁：缓存优先，首次加载跟随系统并立即写入缓存。 */
+/* 主题在绘制前ตกลง，避免闪烁：缓存优先，首次加载跟随系统并立即写入缓存。 */
 (function () {
     "use strict";
 
@@ -55,12 +55,12 @@
 
     function syncThemeControls(theme) {
         var next = theme === "dark" ? "light" : "dark";
-        var nextLabel = next === "dark" ? "夜间模式" : "日间模式";
+        var nextLabel = next === "dark" ? "โหมดกลางคืน" : "โหมดกลางวัน";
         var buttons = document.querySelectorAll("[data-theme-toggle]");
         for (var i = 0; i < buttons.length; i++) {
             var btn = buttons[i];
-            btn.setAttribute("aria-label", "切换到" + nextLabel);
-            btn.setAttribute("title", "切换到" + nextLabel);
+            btn.setAttribute("aria-label", "สลับเป็น" + nextLabel);
+            btn.setAttribute("title", "สลับเป็น" + nextLabel);
             var label = btn.querySelector("[data-theme-label]");
             if (label) label.textContent = nextLabel;
         }
@@ -83,7 +83,7 @@
     applyTheme(resolveInitialTheme(), false);
 
     function initTheme() {
-        // 页面上的切换按钮此时已存在，重新同步一次文案与 aria
+        // 页面上的切换按钮此时มีอยู่แล้ว，重新同 ขั้นตอน一次文案与 aria
         applyTheme(resolveInitialTheme(), false);
 
         var buttons = document.querySelectorAll("[data-theme-toggle]");
@@ -91,7 +91,7 @@
             buttons[i].addEventListener("click", toggleTheme);
         }
 
-        // 同源多标签页同步
+        // 同源多标签页同 ขั้นตอน
         window.addEventListener("storage", function (event) {
             if (event.key !== THEME_KEY) return;
             if (isTheme(event.newValue)) applyTheme(event.newValue, false);
@@ -141,7 +141,7 @@
             loading = !!on;
             btn.disabled = !!on;
             btn.classList.toggle("is-loading", !!on);
-            btnText.textContent = on ? "正在验证…" : "登录并进入面板";
+            btnText.textContent = on ? "กำลังตรวจสอบ…" : "เข้าสู่ระบบและเข้าแผงควบคุม";
             input.readOnly = !!on;
             if (toggle) toggle.disabled = !!on;
         }
@@ -152,7 +152,7 @@
                 input.type = show ? "text" : "password";
                 toggle.classList.toggle("is-visible", show);
                 toggle.setAttribute("aria-pressed", show ? "true" : "false");
-                var label = show ? "隐藏密码" : "显示密码";
+                var label = show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน";
                 toggle.setAttribute("aria-label", label);
                 toggle.title = label;
                 try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
@@ -171,7 +171,7 @@
 
             var password = input.value;
             if (!password) {
-                showError("请输入管理员密码");
+                showError("กรุณากรอกรหัสผ่านผู้ดูแล");
                 input.focus();
                 return;
             }
@@ -187,7 +187,7 @@
             })
                 .then(function (res) {
                     return res.json().catch(function () {
-                        return { ok: false, error: "响应解析失败（HTTP " + res.status + "）" };
+                        return { ok: false, error: "อ่านการตอบกลับไม่สำเร็จ (HTTP " + res.status + "）" };
                     }).then(function (body) {
                         return { status: res.status, body: body };
                     });
@@ -198,47 +198,47 @@
                         return;
                     }
                     if (r.status === 401) {
-                        showError("密码错误");
+                        showError("รหัสผ่านไม่ถูกต้อง");
                     } else if (r.status === 429) {
-                        showError((r.body && r.body.error) || "尝试次数过多，请 10 分钟后再试");
+                        showError((r.body && r.body.error) || "ลองหลายครั้งเกินไป กรุณารอ 10 นาทีแล้วลองใหม่");
                     } else {
-                        showError((r.body && r.body.error) || ("登录失败（HTTP " + r.status + "）"));
+                        showError((r.body && r.body.error) || ("เข้าสู่ระบบไม่สำเร็จ (HTTP " + r.status + "）"));
                     }
                     setLoading(false);
                     input.select();
                 })
                 .catch(function (e) {
-                    showError("网络错误：" + (e && e.message ? e.message : e));
+                    showError("ข้อผิดพลาดเครือข่าย: " + (e && e.message ? e.message : e));
                     setLoading(false);
                 });
         });
 
-        // 桌面端初始聚焦输入框；移动端不主动弹起键盘
+        // 桌面端初始聚焦输入框；ย้าย端不主动弹起键盘
         if (window.matchMedia && window.matchMedia("(min-width: 961px)").matches) {
             try { input.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
         }
     }
 
-    /* ------------------------------ 节点统计 ------------------------------ */
+    /* ------------------------------ โหนด统计 ------------------------------ */
 
     /* 本页的网络请求字面量只保留登录那一处，统计请求统一走这个别名。 */
     var request = (typeof window.fetch === "function") ? window.fetch.bind(window) : null;
 
-    /** 节点数必须是数字类型（接口给 JSON number），且有限、非负。 */
+    /** โหนด数必须是数字类型（接口给 JSON number），且有限、非负。 */
     function isCount(v) {
         return typeof v === "number" && isFinite(v) && v >= 0;
     }
 
-    /** 仅当目标节点存在时改写其文本（SVG <text> 同样支持 textContent）。 */
+    /** 仅当目标โหนด存在时改写其文本（SVG <text> 同样支持 textContent）。 */
     function setText(id, text) {
         var node = document.getElementById(id);
         if (node) node.textContent = text;
     }
 
     /**
-     * 读取公开统计接口（GET /stats，免鉴权、不读 KV）刷新节点数文本。
-     * 成功且字段合法时改写三类节点计数、订阅输出文本与底部节点总数；
-     * 失败 / 字段非法时什么都不改，保留页面内置默认值（98 / 42 / 28 / 28），不打断登录。
+     * 读取公开统计接口（GET /stats，免鉴权、不读 KV）刷新โหนด数文本。
+     * 成功且字段合法时改写三类โหนด计数、Subscription输出文本与底部โหนด总数；
+     * ไม่สำเร็จ / 字段非法时什么都不改，保留页面内置默认值（98 / 42 / 28 / 28），不打断登录。
      */
     function loadNodeStats() {
         if (!request) return;
@@ -259,10 +259,10 @@
             setText("topo-wg-count", String(wg));
             setText("topo-h2-count", String(h2));
             setText("topo-h3-count", String(h3));
-            setText("topo-sub-count", total + " 节点 · 1 条链接");
+            setText("topo-sub-count", total + "  โหนด · 1 ลิงก์");
             setText("stage-node-total", String(total));
         }).catch(function () {
-            /* 读取失败：静默保留内置默认值 */
+            /* 读取ไม่สำเร็จ：静默保留内置默认值 */
         });
     }
 
@@ -270,15 +270,15 @@
 
     /* 兜底版本号：/version 拿不到合法版本号时统一显示它。
        这是为向下兼容（旧部署未更新版本号输出路径）准备的兜底策略，
-       与页脚节点里的静态初始文本保持一致。 */
+       与页脚โหนด里的静态初始文本保持一致。 */
     var DEFAULT_VERSION = "v1.0.0";
 
     /**
      * 把三段式版本串（形如 "1.0.20261227160310"）压缩成可展示的短版本号：
-     * 前两段原样保留，第三段（时间戳）只取前 8 位数字，前面加 v。
+     * 前两段原样保留，第三段（时间戳）只取前 8 ตำแหน่ง数字，前面加 v。
      * 例："1.0.20261227160310" -> "v1.0.20261227"。
      * @param {*} raw 接口返回的 Version 值（期望是字符串）
-     * @returns {string} 合法时返回形如 "v1.0.20261227" 的文本；类型不对 / 格式不符 / 时间戳不足 8 位时返回空串
+     * @returns {string} 合法时返回形如 "v1.0.20261227" 的文本；类型不对 / 格式不符 / 时间戳不足 8 ตำแหน่ง时返回空串
      */
     function shortVersion(raw) {
         if (typeof raw !== "string") return "";
@@ -290,9 +290,9 @@
     }
 
     /**
-     * 写入页脚版本号文本节点：只写版本号本身（textContent），空值回落到兜底版本号。
+     * 写入页脚版本号文本โหนด：只写版本号本身（textContent），空值回落到兜底版本号。
      * 版本号锚点里现在是「图标 + 版本文本」，所以只能写内层 #foot-version-text，
-     * 写锚点本身会把图标冲掉；若该节点缺失则回落到锚点本身，保证版本号仍然可见。
+     * 写锚点本身会把图标冲掉；若该โหนด缺失则回落到锚点本身，保证版本号仍然可见。
      * @param {string} text 已校验的展示文本（短版本号或兜底值）
      */
     function showVersion(text) {
@@ -301,19 +301,19 @@
     }
 
     /**
-     * 读取公开版本接口（GET /version）刷新页脚版本号节点。
+     * 读取公开版本接口（GET /version）刷新页脚版本号โหนด。
      * 只写版本号本身（textContent），不附加任何标签文字；
      * 拿到合法版本号时显示压缩后的短版本号（如 1.0.20261227160310 -> v1.0.20261227），
-     * 其余一切情况（非 2xx / res.ok 为假 / json 解析失败 / body 为空 /
-     * Version 缺失、null、非字符串、格式非法 / 时间戳不足 8 位 / 网络拒绝 /
-     * 同步抛错）统一显示兜底版本号 v1.0.0，不抛未捕获异常、不影响登录与统计加载。
+     * 其余一切情况（非 2xx / res.ok 为假 / json 解析ไม่สำเร็จ / body 为空 /
+     * Version 缺失、null、非字符串、格式非法 / 时间戳不足 8 ตำแหน่ง / 网络拒绝 /
+     * 同 ขั้นตอน抛错）统一显示兜底版本号 v1.0.0，不抛未捕获异常、不影响登录与统计加载。
      */
     function loadVersion() {
         /* 先复位为兜底版本号：即使页面静态文本已经是它，也避免未来复用本函数
-           （重试 / 换数据源）时残留上一次的旧值。 */
+           （ลองใหม่ / 换数据源）时残留上一次的旧值。 */
         showVersion(DEFAULT_VERSION);
         if (!request) return;
-        /* 整个请求链包 try：window.fetch 同步抛错时也不能从 boot() 冒出未捕获异常。 */
+        /* 整个请求链包 try：window.fetch 同 ขั้นตอน抛错时也不能从 boot() 冒出未捕获异常。 */
         try {
             request("/version", {
                 method: "GET",
@@ -329,7 +329,7 @@
                 showVersion(DEFAULT_VERSION);
             });
         } catch (e) {
-            /* 同步抛错：回落到兜底版本号，不影响登录与统计加载 */
+            /* 同 ขั้นตอน抛错：回落到兜底版本号，不影响登录与统计加载 */
             showVersion(DEFAULT_VERSION);
         }
     }
@@ -1238,8 +1238,8 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
     height: 14px;
 }
 
-/* 页脚右侧两项：TG 技术交流群图标（左） + 版本号（右，点它直达 GitHub 项目地址）。
-   都按链接语义写样式：默认沿用页脚的弱化色、无下划线；hover / 键盘聚焦时提升到
+/* 页脚右侧两项：TG 技术交流群图标（左） + 版本号（右，点它直达 ที่อยู่โครงการบน GitHub）。
+   都按链接语义写样式：默认沿用页脚的弱化色、ไม่มี下划线；hover / 键盘聚焦时提升到
    正文色反馈（聚焦外轮廓由全局 :focus-visible 规则统一提供）。
    TG 图标只有图形没有文字，所以额外给一层淡背景的紧凑点击面，与版本号同高不突兀。
    页脚两个子项（访问提示 + .foot-links）靠 .auth-panel-foot 的 justify-content:
@@ -1566,9 +1566,9 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
 </head>
 <body>
 
-<a class="skip-link" href="#login-form">跳到登录表单</a>
+<a class="skip-link" href="#login-form">ข้ามไปที่แบบฟอร์มเข้าสู่ระบบ</a>
 
-<!-- SVG icon sprite（内联，无外链） -->
+<!-- SVG icon sprite（内联，ไม่มี外链） -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a7 7 0 0 0 9.7 9.7z"/></symbol>
@@ -1587,7 +1587,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
 <div class="auth-page">
 
     <header class="auth-top">
-        <a class="brand" href="/" aria-label="WARP.yaml 登录页">
+        <a class="brand" href="/" aria-label="หน้าเข้าสู่ระบบ WARP.yaml">
             <span class="brand-mark" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M4.5 8.5 8 16l4-7 4 7 3.5-7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -1595,15 +1595,15 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
         </a>
 
         <div class="auth-top-actions">
-            <a class="top-link" href="https://github.com/CMToolbox/Warp.yaml" target="_blank" rel="noopener noreferrer" aria-label="项目源码（GitHub，新窗口打开）" title="项目源码（GitHub）">
+            <a class="top-link" href="https://github.com/CMToolbox/Warp.yaml" target="_blank" rel="noopener noreferrer" aria-label="ซอร์สโค้ดโครงการ (GitHub เปิดในหน้าต่างใหม่)" title="ซอร์สโค้ดโครงการ (GitHub)">
                 <svg class="icon icon-fill" aria-hidden="true"><use href="#i-github"></use></svg>
-                <span>项目源码</span>
+                <span>ซอร์สโค้ดโครงการ</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
             </a>
-            <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到夜间模式" title="切换到夜间模式">
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="สลับเป็นโหมดกลางคืน" title="สลับเป็นโหมดกลางคืน">
                 <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
                 <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
-                <span class="theme-label" data-theme-label>夜间模式</span>
+                <span class="theme-label" data-theme-label>โหมดกลางคืน</span>
             </button>
         </div>
     </header>
@@ -1629,13 +1629,13 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
                     <span class="pulse-dot" aria-hidden="true"></span>
                     Cloudflare Workers · Mihomo
                 </div>
-                <h1 id="stage-title">把 WARP 凭证，<br>变成<em>一条随时可用的订阅</em>。</h1>
-                <p class="stage-lede">在 Cloudflare Workers 上完成凭证注册、节点生成与订阅分发。一次初始化，多端导入。</p>
+                <h1 id="stage-title">เปลี่ยนข้อมูลรับรอง WARP<br>ให้เป็น<em>ลิงก์ Subscription ที่ใช้ได้ทุกเมื่อ</em>。</h1>
+                <p class="stage-lede">ลงทะเบียนข้อมูลรับรอง สร้างโหนด และแจกจ่ายลิงก์ Subscription บน Cloudflare Workers ตั้งค่าครั้งเดียว นำเข้าได้ทุกอุปกรณ์</p>
             </div>
 
             <div class="stage-visual">
-                <svg viewBox="0 0 560 250" role="img" aria-label="WireGuard、MASQUE H2 与 MASQUE H3 三类节点汇聚成一条 mihomo 订阅">
-                    <!-- 左侧三类凭证 -->
+                <svg viewBox="0 0 560 250" role="img" aria-label="โหนด 3 ประเภท WireGuard, MASQUE H2 และ MASQUE H3 รวมเป็นลิงก์ Subscription สำหรับ mihomo เส้นเดียว">
+                    <!-- 左侧三类ข้อมูลรับรอง -->
                     <rect class="topo-node" x="8" y="30" width="156" height="40" rx="20"/>
                     <circle cx="28" cy="50" r="4" fill="var(--accent)"/>
                     <text class="topo-text" x="41" y="54">WireGuard</text>
@@ -1672,18 +1672,18 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
                     <path d="M290 108l6.5 14 7.5-14 7.5 14 6.5-14" fill="none" stroke="var(--brand-tile-fg)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
 
                     <text class="topo-text" x="304" y="194" text-anchor="middle">WARP.yaml</text>
-                    <text class="topo-text topo-text--muted" x="304" y="210" text-anchor="middle">mihomo · 3 个策略组</text>
+                    <text class="topo-text topo-text--muted" x="304" y="210" text-anchor="middle">mihomo · 3 กลุ่มนโยบาย</text>
 
-                    <!-- 输出订阅 -->
+                    <!-- 输出Subscription -->
                     <path class="topo-line topo-line--accent" d="M358 118 H408"/>
                     <path class="topo-flow" d="M358 118 H408"/>
                     <circle cx="358" cy="118" r="3" fill="var(--accent)"/>
 
                     <rect class="topo-node topo-node--accent" x="408" y="90" width="146" height="56" rx="15"/>
                     <text class="topo-text topo-text--accent" x="424" y="111">SUBSCRIPTION</text>
-                    <text class="topo-text" x="424" y="130" id="topo-sub-count">98 节点 · 1 条链接</text>
+                    <text class="topo-text" x="424" y="130" id="topo-sub-count">98  โหนด · 1 ลิงก์</text>
 
-                    <!-- 细节点缀 -->
+                    <!-- 细โหนด缀 -->
                     <g class="topo-plus">
                         <path d="M192 212h10M197 207v10"/>
                         <path d="M388 30h10M393 25v10"/>
@@ -1693,18 +1693,18 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
                 </svg>
             </div>
 
-            <div class="stage-stats" aria-label="订阅规模">
+            <div class="stage-stats" aria-label="ขนาด Subscription">
                 <div class="stage-stat">
                     <strong id="stage-node-total">98</strong>
-                    <span>节点自动展开</span>
+                    <span>โหนดขยายอัตโนมัติ</span>
                 </div>
                 <div class="stage-stat">
                     <strong>3</strong>
-                    <span>协议：AWG / H2 / H3</span>
+                    <span>โปรโตคอล: AWG / H2 / H3</span>
                 </div>
                 <div class="stage-stat">
                     <strong>1</strong>
-                    <span>条链接，全端导入</span>
+                    <span>ลิงก์เดียว นำเข้าได้ทุกอุปกรณ์</span>
                 </div>
             </div>
         </section>
@@ -1712,17 +1712,17 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
         <section class="auth-panel" aria-labelledby="login-title">
             <div class="auth-form-wrap">
                 <div class="auth-eyebrow">Admin Access</div>
-                <h2 id="login-title">管理员登录</h2>
-                <p class="auth-lede">输入管理员密码，进入订阅控制台。</p>
+                <h2 id="login-title">เข้าสู่ระบบผู้ดูแล</h2>
+                <p class="auth-lede">กรอกรหัสผ่านผู้ดูแลเพื่อเข้าแผงควบคุม Subscription</p>
 
                 <form id="login-form" novalidate>
-                    <label class="field-label" for="password">管理员密码</label>
+                    <label class="field-label" for="password">รหัสผ่านผู้ดูแล</label>
                     <div class="input-shell" id="password-shell">
                         <svg class="icon field-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
                         <input id="password" name="password" type="password" autocomplete="current-password"
-                               placeholder="请输入管理员密码" required aria-describedby="login-error">
+                               placeholder="กรุณากรอกรหัสผ่านผู้ดูแล" required aria-describedby="login-error">
                         <button class="input-action" id="toggle-password" type="button"
-                                aria-label="显示密码" aria-pressed="false" title="显示密码">
+                                aria-label="แสดงรหัสผ่าน" aria-pressed="false" title="แสดงรหัสผ่าน">
                             <svg class="icon icon-eye" aria-hidden="true"><use href="#i-eye"></use></svg>
                             <svg class="icon icon-eye-off" aria-hidden="true"><use href="#i-eye-off"></use></svg>
                         </button>
@@ -1735,7 +1735,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
 
                     <button class="btn-auth" id="login-btn" type="submit">
                         <span class="spinner" aria-hidden="true"></span>
-                        <span id="login-btn-text">登录并进入面板</span>
+                        <span id="login-btn-text">เข้าสู่ระบบและเข้าแผงควบคุม</span>
                         <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
                     </button>
                 </form>
@@ -1744,13 +1744,13 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
             <footer class="auth-panel-foot">
                 <span class="foot-lock">
                     <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
-                    仅限管理员访问
+                    สำหรับผู้ดูแลเท่านั้น
                 </span>
                 <div class="foot-links">
-                    <a class="foot-tg" href="https://t.me/CMLiussss" target="_blank" rel="noopener noreferrer" aria-label="CM 技术交流群" title="CM 技术交流群">
+                    <a class="foot-tg" href="https://t.me/CMLiussss" target="_blank" rel="noopener noreferrer" aria-label="กลุ่มพูดคุยเทคนิค CM" title="กลุ่มพูดคุยเทคนิค CM">
                         <svg class="icon icon-fill" aria-hidden="true"><use href="#i-telegram"></use></svg>
                     </a>
-                    <a class="foot-version" id="foot-version" href="https://github.com/CMToolbox/Warp.yaml" target="_blank" rel="noopener noreferrer" title="GitHub 项目地址">
+                    <a class="foot-version" id="foot-version" href="https://github.com/CMToolbox/Warp.yaml" target="_blank" rel="noopener noreferrer" title="ที่อยู่โครงการบน GitHub">
                         <svg class="icon" aria-hidden="true"><use href="#i-version"></use></svg>
                         <span class="foot-version-text" id="foot-version-text">v1.0.0</span>
                     </a>
