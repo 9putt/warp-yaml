@@ -3010,10 +3010,6 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
         min-height: 44px;
     }
 
-    .qr-col {
-        display: none;
-    }
-
     .danger-zone {
         flex-direction: column;
         align-items: stretch;
