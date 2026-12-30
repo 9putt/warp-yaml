@@ -2497,7 +2497,6 @@ function GetAmneziaWG(dev, endpoint, name = PROTOCOL_AWG) {
         reserved: [${reserved}]
         allowed-ips: ${allowed}
         persistent-keepalive: 25
-    amnezia-wg-option: ${awgObfsOption(dev, target)}
     mtu: ${CFG.mtu}
     udp: true
     remote-dns-resolve: true
